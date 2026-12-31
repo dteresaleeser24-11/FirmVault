@@ -21,6 +21,13 @@ from vulnerability_matcher import match_all_components
 # ==================================================
 
 app = Flask(__name__)
+def production_uploads_disabled():
+    return (
+        IS_PRODUCTION
+        and os.environ.get(
+            "FIRMVAULT_ENABLE_UPLOADS", "false"
+        ).lower() != "true"
+    )
 
 # ==================================================
 # ENVIRONMENT AND SECRET KEY CONFIGURATION

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FirmVault | IoT Firmware Security</title>
+
+    <style>
+        :root {
+            --bg: #100D1C;
+            --card: #1B1729;
+            --border: #30283F;
+            --purple: #7654C8;
+            --lav: #C4B5FD;
+            --text: #E5E0EE;
+            --muted: #A49BB5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 22px 7%;
+            border-bottom: 1px solid var(--border);
+            background: #171322;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 750;
+            color: var(--lav);
+            letter-spacing: 0.4px;
+        }
+
+        .hero {
+            max-width: 1120px;
+            width: 88%;
+            margin: 85px auto 65px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            color: var(--lav);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 5vw, 58px);
+            line-height: 1.13;
+            margin: 18px 0;
+            color: var(--text);
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .cta {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 14px 28px;
+            border-radius: 8px;
+            background: var(--purple);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        .cta:hover {
+            background: #6242AE;
+        }
+
+        .features {
+            max-width: 1120px;
+            width: 88%;
+            margin: 0 auto 80px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .feature {
+            padding: 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .feature h2 {
+            font-size: 16px;
+            color: var(--lav);
+            margin: 0 0 7px;
+        }
+
+        .feature p {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        footer {
+            text-align: center;
+            border-top: 1px solid var(--border);
+            padding: 22px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                margin-top: 55px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">FirmVault</div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+
+            <div class="eyebrow">
+                IoT Firmware Security Analysis Platform
+            </div>
+
+            <h1>
+                Secure Your Firmware.<br>
+                Understand Your Risk.
+            </h1>
+
+            <p>
+                Upload firmware to inspect embedded files, identify
+                software components, detect potential exposed secrets
+                and review vulnerability matches with evidence-based
+                assessment.
+            </p>
+
+            <a class="cta" href="{{ url_for('dashboard') }}">
+                Get Started
+            </a>
+
+        </section>
+
+        <section class="features">
+
+            <article class="feature">
+                <h2>Firmware Analysis</h2>
+                <p>
+                    Inspect supported firmware archives and calculate
+                    file integrity hashes.
+                </p>
+            </article>
+
+            <article class="feature">
+                <h2>Component Detection</h2>
+                <p>
+                    Identify software components and versions with
+                    supporting evidence.
+                </p>
+            </article>
+
+            <article class="feature">
+                <h2>Vulnerability Assessment</h2>
+                <p>
+                    Review NVD CVE matches and version applicability
+                    evidence.
+                </p>
+            </article>
+
+            <article class="feature">
+                <h2>Secret Detection</h2>
+                <p>
+                    Flag potential exposed credentials and sensitive
+                    strings for review.
+                </p>
+            </article>
+
+            <article class="feature">
+                <h2>Risk Visualization</h2>
+                <p>
+                    Understand findings through severity charts and
+                    component summaries.
+                </p>
+            </article>
+
+            <article class="feature">
+                <h2>PDF Reporting</h2>
+                <p>
+                    Generate a structured report for the completed
+                    firmware assessment.
+                </p>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        FirmVault · IoT Firmware Security Analysis Platform
+    </footer>
+
+</body>
+</html>

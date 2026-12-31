@@ -1,0 +1,1577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FirmVault | IoT Firmware Security Analysis</title>
+
+<style>
+:root {
+    --bg: #100D1C;
+    --header: #171322;
+    --card: #1B1729;
+    --card-inner: #151221;
+    --border: #30283F;
+    --purple: #7654C8;
+    --purple-hover: #6242AE;
+    --lavender: #C4B5FD;
+    --text: #E5E0EE;
+    --muted: #A49BB5;
+    --green: #6FCF97;
+    --red: #F08080;
+    --yellow: #E8C878;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+header {
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    padding: 19px 7%;
+}
+
+.header-inner {
+    max-width: 1250px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    color: var(--lavender);
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: .5px;
+}
+
+.brand span {
+    color: var(--text);
+}
+
+.header-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+main {
+    max-width: 1250px;
+    width: 90%;
+    margin: 38px auto 70px;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    color: var(--lavender);
+    font-size: 29px;
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.section {
+    margin-top: 28px;
+}
+
+.section-heading {
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    color: var(--lavender);
+    font-weight: 650;
+}
+
+.section-heading p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.upload-card {
+    padding: 27px;
+}
+
+.upload-card h2 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.upload-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.upload-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+input[type="file"] {
+    flex: 1;
+    min-width: 220px;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 11px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+input[type="file"]::file-selector-button {
+    background: #302443;
+    color: var(--lavender);
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
+button {
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+button:hover {
+    background: var(--purple-hover);
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    margin-top: 15px;
+    border-radius: 7px;
+    padding: 12px 15px;
+    font-size: 13px;
+}
+
+.message.success {
+    display: block;
+    color: var(--green);
+    background: #17271F;
+    border: 1px solid #315A40;
+}
+
+.message.error {
+    display: block;
+    color: var(--red);
+    background: #2B1A21;
+    border: 1px solid #63323D;
+}
+
+.message.info {
+    display: block;
+    color: var(--lavender);
+    background: #211B32;
+    border: 1px solid var(--border);
+}
+
+/* SUMMARY */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.summary-item {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 17px;
+}
+
+.summary-item .label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.summary-item .value {
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--lavender);
+    overflow-wrap: anywhere;
+}
+
+.summary-item .small-value {
+    font-size: 14px;
+}
+
+.info-line {
+    margin-top: 15px;
+    padding: 12px;
+    background: var(--card-inner);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.info-line strong {
+    color: var(--lavender);
+}
+
+.status-text {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* SECRET FINDINGS */
+
+.finding-card {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 12px;
+}
+
+.finding-card h3 {
+    color: var(--lavender);
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.finding-card p {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+/* COMPONENT DETECTION
+   All components remain vertically stacked.
+   No component-specific scroll containers.
+*/
+
+.component-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.component-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px 21px;
+}
+
+.component-card h3 {
+    font-size: 16px;
+    color: var(--lavender);
+    margin-bottom: 12px;
+}
+
+.component-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 22px;
+}
+
+.detail {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.detail strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.evidence {
+    margin-top: 13px;
+    padding: 12px;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #C8BCE0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* NVD ASSESSMENT */
+
+.nvd-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    margin-bottom: 17px;
+}
+
+.nvd-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+.nvd-header h3 {
+    color: var(--lavender);
+    font-size: 16px;
+}
+
+.nvd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.meta-pill {
+    padding: 5px 9px;
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 650;
+    background: #302443;
+    color: var(--lavender);
+}
+
+.status.completed {
+    color: var(--green);
+    background: #17271F;
+}
+
+.status.error {
+    color: var(--red);
+    background: #2B1A21;
+}
+
+.status.skipped {
+    color: var(--yellow);
+    background: #302819;
+}
+
+/* Each software has its OWN scrolling area. */
+
+.nvd-scroll {
+    max-height: 310px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 15px;
+    padding-right: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple) var(--card-inner);
+    overscroll-behavior: contain;
+}
+
+.nvd-scroll::-webkit-scrollbar {
+    width: 7px;
+}
+
+.nvd-scroll::-webkit-scrollbar-track {
+    background: var(--card-inner);
+    border-radius: 10px;
+}
+
+.nvd-scroll::-webkit-scrollbar-thumb {
+    background: var(--purple);
+    border-radius: 10px;
+}
+
+.nvd-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--purple-hover);
+}
+
+.cve-card {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px;
+    margin-bottom: 11px;
+}
+
+.cve-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.cve-id {
+    color: var(--lavender);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.severity {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #302443;
+}
+
+.severity.critical,
+.severity.high {
+    color: #F08080;
+    background: #321D27;
+}
+
+.severity.medium {
+    color: #E8C878;
+    background: #302819;
+}
+
+.severity.low {
+    color: #6FCF97;
+    background: #17271F;
+}
+
+.cve-description {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 11px;
+    overflow-wrap: anywhere;
+}
+
+.cve-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.cve-details strong {
+    color: var(--text);
+}
+
+.cve-explanation {
+    margin-top: 11px;
+    padding: 10px;
+    background: #211B32;
+    border-radius: 6px;
+    color: #C4B5FD;
+    font-size: 11px;
+}
+
+.reference-list {
+    margin-top: 10px;
+}
+
+.reference-list a {
+    display: block;
+    color: #B9A4F5;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    margin-top: 5px;
+    text-decoration: none;
+}
+
+.reference-list a:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    padding: 17px;
+    background: var(--card-inner);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+.report-note {
+    margin-top: 15px;
+    padding: 13px;
+    background: #211B32;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* RISK VISUALIZATION */
+.visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.visual-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;min-width:0}
+.visual-card h3{color:var(--lavender);font-size:15px;margin-bottom:5px}
+.visual-card p{color:var(--muted);font-size:12px;margin-bottom:12px}
+.chart-wrap{position:relative;width:100%;height:280px}
+.chart-wrap canvas{width:100%;height:100%;display:block}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:9px}
+.data-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+.data-table th,.data-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+.data-table th{background:var(--card-inner);color:var(--lavender);font-weight:650}
+.data-table td{color:var(--text);overflow-wrap:anywhere}
+.data-table tr:last-child td{border-bottom:0}
+.table-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:750px){.visual-grid{grid-template-columns:1fr}}
+
+@media (max-width: 850px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    main {
+        width: 94%;
+        margin-top: 25px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .summary-item {
+        padding: 12px;
+    }
+
+    .summary-item .value {
+        font-size: 19px;
+    }
+
+    .component-details,
+    .cve-details {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .upload-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .nvd-scroll {
+        max-height: 270px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="brand">FirmVault</div>
+        <div class="header-label">Firmware Security Platform</div>
+    </div>
+</header>
+
+<main>
+
+    <div class="page-heading">
+        <h1>IoT Firmware Security Analysis</h1>
+        <p>
+            Analyze firmware archives, identify software components,
+            detect potential exposed secrets and review vulnerability matches.
+        </p>
+    </div>
+
+    <!-- UPLOAD -->
+
+    <section class="card upload-card">
+        <h2>Upload Firmware</h2>
+        <p>Select a firmware file to begin static security analysis.</p>
+
+        <form id="uploadForm">
+            <div class="upload-row">
+                <input
+                    type="file"
+                    id="firmwareFile"
+                    name="file"
+                    accept=".bin,.zip,.tar,.gz,.xz,.img"
+                    required
+                >
+
+                <button type="submit" id="uploadButton">
+                    Upload and Analyze
+                </button>
+            </div>
+        </form>
+
+        <div id="uploadMessage" class="message"></div>
+    </section>
+
+    <!-- RESULTS -->
+
+    <div id="results" class="hidden">
+
+        <!-- FIRMWARE OVERVIEW -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Firmware Overview</h2>
+                <p>Basic information and extraction results.</p>
+            </div>
+
+            <div class="card">
+                <div class="summary-grid">
+
+                    <div class="summary-item">
+                        <div class="label">Firmware Type</div>
+                        <div class="value" id="firmwareType">-</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Original File Size</div>
+                        <div class="value" id="fileSize">-</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Extracted Files</div>
+                        <div class="value" id="extractedFiles">-</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Detected Components</div>
+                        <div class="value" id="componentCount">-</div>
+                    </div>
+
+                </div>
+
+                <div class="info-line">
+                    <strong>Filename:</strong>
+                    <span id="firmwareFilename">-</span>
+                </div>
+
+                <div class="info-line">
+                    <strong>SHA-256:</strong>
+                    <span id="firmwareHash">-</span>
+                </div>
+
+                <div class="info-line">
+                    <strong>Extraction status:</strong>
+                    <span id="extractionStatus">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCAN SUMMARY -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Scan Summary</h2>
+                <p>Overview of the completed analysis.</p>
+            </div>
+
+            <div class="card">
+                <div class="summary-grid">
+
+                    <div class="summary-item">
+                        <div class="label">Files Scanned for Secrets</div>
+                        <div class="value" id="secretFiles">0</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Potential Secret Findings</div>
+                        <div class="value" id="secretCount">0</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Components Checked Against NVD</div>
+                        <div class="value" id="nvdChecked">0</div>
+                    </div>
+
+                    <div class="summary-item">
+                        <div class="label">Unique CVE Records Returned</div>
+                        <div class="value" id="cveCount">0</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- RISK VISUALIZATION -->
+        <section class="section" id="riskVisualization">
+            <div class="section-heading">
+                <h2>Risk Visualization</h2>
+                <p>Charts are generated from the actual findings returned by this firmware scan.</p>
+            </div>
+            <div class="visual-grid">
+                <article class="visual-card"><h3>Vulnerabilities by Severity</h3><p>Number of unique CVE records in each severity category.</p><div class="chart-wrap"><canvas id="severityBarChart" aria-label="Vulnerabilities by severity bar chart"></canvas></div></article>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading"><h2>Component Summary Table</h2><p>Detected software and the evidence used by FirmVault.</p></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Component</th><th>Version</th><th>File</th><th>Detection Method</th><th>Confidence</th></tr></thead><tbody id="componentTableBody"><tr><td colspan="5" class="table-empty">No component data yet.</td></tr></tbody></table></div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading"><h2>Vulnerability Summary Table</h2><p>Unique CVE records returned by the NVD assessment. Matches require manual validation.</p></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>CVE ID</th><th>Severity</th><th>CVSS</th><th>Associated Component(s)</th><th>Applicability</th></tr></thead><tbody id="cveTableBody"><tr><td colspan="5" class="table-empty">No CVE data yet.</td></tr></tbody></table></div>
+        </section>
+
+        <!-- SECRET DETECTION -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Secret Detection</h2>
+                <p>
+                    Findings are potential exposed secrets.
+                    Review the evidence and verify each result manually.
+                </p>
+            </div>
+
+            <div class="card">
+                <div id="secretResults"></div>
+            </div>
+        </section>
+
+        <!-- COMPONENT DETECTION -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Component Detection</h2>
+                <p>
+                    Detected software components, versions and supporting
+                    firmware evidence.
+                </p>
+            </div>
+
+            <!-- No individual scrolling containers here. -->
+            <div id="componentResults" class="component-list"></div>
+        </section>
+
+        <!-- NVD VULNERABILITY ASSESSMENT -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>NVD Vulnerability Assessment</h2>
+                <p>
+                    Each software component has an independent scrolling
+                    results panel.
+                </p>
+            </div>
+
+            <div id="nvdResults"></div>
+
+            <div class="report-note">
+                CVE matches are not confirmed vulnerabilities.
+                Version applicability must be verified against the
+                actual firmware, affected version ranges and configuration.
+                An unsuccessful NVD lookup does not mean that a component
+                is free of vulnerabilities.
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap">
+                <div><h2 style="font-size:17px;color:var(--lavender)">Assessment Report</h2><p style="font-size:12px;color:var(--muted)">Download the detailed PDF report for this firmware scan.</p></div>
+                <a id="downloadReportButton" href="#" target="_blank" rel="noopener" style="display:inline-block;background:var(--purple);color:white;text-decoration:none;padding:11px 18px;border-radius:7px;font-size:13px;font-weight:650">Download PDF Report</a>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    FirmVault · IoT Firmware Security Analysis Platform
+</footer>
+
+
+<script>
+
+// ==================================================
+// ELEMENT HELPERS
+// ==================================================
+
+const $ = id => document.getElementById(id);
+
+function setMessage(message, type) {
+    const element = $("uploadMessage");
+    element.textContent = message;
+    element.className = "message " + type;
+}
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+    }
+
+    return element;
+}
+
+function addDetail(parent, label, value) {
+    const detail = createElement("div", "detail");
+
+    const strong = createElement("strong", "", label + ": ");
+    detail.appendChild(strong);
+
+    detail.appendChild(
+        document.createTextNode(
+            value === undefined || value === null || value === ""
+                ? "Not available"
+                : String(value)
+        )
+    );
+
+    parent.appendChild(detail);
+}
+
+function formatBytes(bytes) {
+    const value = Number(bytes) || 0;
+
+    if (value < 1024) {
+        return value + " Bytes";
+    }
+
+    if (value < 1024 * 1024) {
+        return (value / 1024).toFixed(2) + " KB";
+    }
+
+    if (value < 1024 * 1024 * 1024) {
+        return (value / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    return (value / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+}
+
+function getArray(value) {
+    return Array.isArray(value) ? value : [];
+}
+
+
+// ==================================================
+// UPLOAD AND ANALYZE
+// ==================================================
+
+$("uploadForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const fileInput = $("firmwareFile");
+    const button = $("uploadButton");
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        setMessage("Please select a firmware file first.", "error");
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const formData = new FormData();
+
+    // This field name matches app.py.
+    formData.append("file", file);
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+
+    $("results").classList.add("hidden");
+
+    setMessage("Uploading firmware file...", "info");
+
+    try {
+
+        const uploadResponse = await fetch("/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const uploadData = await uploadResponse.json();
+
+        if (!uploadResponse.ok || uploadData.status !== "success") {
+            throw new Error(
+                uploadData.message || "Firmware upload failed."
+            );
+        }
+
+        setMessage("Upload successful. Starting firmware analysis...", "info");
+
+        button.textContent = "Analyzing...";
+
+        const analysisResponse = await fetch(
+            "/analyze/" + encodeURIComponent(uploadData.stored_file),
+            { method: "GET" }
+        );
+
+        const analysisData = await analysisResponse.json();
+
+        if (!analysisResponse.ok || analysisData.status !== "success") {
+            throw new Error(
+                analysisData.message || "Firmware analysis failed."
+            );
+        }
+
+        renderResults(analysisData);
+        $("downloadReportButton").href = "/report/" + encodeURIComponent(uploadData.stored_file);
+
+        $("results").classList.remove("hidden");
+
+        setMessage(
+            "Analysis completed successfully.",
+            "success"
+        );
+
+        $("results").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        console.error("FirmVault error:", error);
+
+        setMessage(
+            "Error: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Upload and Analyze";
+    }
+});
+
+
+// ==================================================
+// MAIN RENDERER
+// ==================================================
+
+function renderResults(data) {
+
+    const firmware = data.firmware_analysis || data.firmware || {};
+    const secrets = data.secret_analysis || data.secrets || {};
+    const components = data.component_analysis || data.components || {};
+    const vulnerabilities =
+        data.vulnerability_analysis || data.vulnerabilities || {};
+
+    renderFirmware(firmware);
+    renderSummary(secrets, components, vulnerabilities);
+    renderSecrets(secrets);
+    renderComponents(components);
+    renderNVD(vulnerabilities);
+    renderRiskVisualizations(components, vulnerabilities);
+}
+
+
+// ==================================================
+// FIRMWARE OVERVIEW
+// ==================================================
+
+function renderFirmware(data) {
+
+    $("firmwareType").textContent =
+        data.firmware_type || "Unknown";
+
+    $("fileSize").textContent =
+        formatBytes(data.original_size);
+
+    $("extractedFiles").textContent =
+        data.extracted_file_count ??
+        data.file_count ??
+        getArray(data.files).length;
+
+    $("componentCount").textContent =
+    data.component_count ?? data.components_count ?? getArray(data.components).length;
+
+    $("firmwareFilename").textContent =
+        data.filename || "Unknown";
+
+    $("firmwareHash").textContent =
+        data.sha256 || "Not available";
+
+    $("extractionStatus").textContent =
+        data.extraction_status || "Unknown";
+}
+
+
+// ==================================================
+// SUMMARY
+// ==================================================
+
+function renderSummary(secrets, components, vulnerabilities) {
+
+    $("secretFiles").textContent =
+        secrets.scanned_files ?? 0;
+
+    $("secretCount").textContent =
+        secrets.findings_count ??
+        getArray(secrets.findings).length;
+
+    $("nvdChecked").textContent =
+        vulnerabilities.components_checked ??
+        vulnerabilities.checked_components ??
+        0;
+
+    $("cveCount").textContent =
+        vulnerabilities.total_cves ??
+        getArray(vulnerabilities.cves).length;
+}
+
+
+// ==================================================
+// SECRET DETECTION
+// ==================================================
+
+function renderSecrets(data) {
+
+    const container = $("secretResults");
+    container.replaceChildren();
+
+    const findings = getArray(data.findings);
+
+    if (findings.length === 0) {
+
+        container.appendChild(
+            createElement(
+                "div",
+                "empty-state",
+                "No potential secrets detected."
+            )
+        );
+
+        return;
+    }
+
+    findings.forEach(finding => {
+
+        const card = createElement("div", "finding-card");
+
+        card.appendChild(
+            createElement(
+                "h3",
+                "",
+                finding.type || "Potential secret"
+            )
+        );
+
+        const details = createElement("div", "component-details");
+
+        addDetail(details, "Severity", finding.severity);
+        addDetail(details, "File", finding.file);
+        addDetail(details, "Line", finding.line);
+
+        card.appendChild(details);
+
+        if (finding.description) {
+            card.appendChild(
+                createElement("p", "status-text", finding.description)
+            );
+        }
+
+        if (finding.evidence) {
+            card.appendChild(
+                createElement("div", "evidence", finding.evidence)
+            );
+        }
+
+        container.appendChild(card);
+    });
+}
+
+
+// ==================================================
+// COMPONENT DETECTION
+// ==================================================
+
+function renderComponents(data) {
+
+    const container = $("componentResults");
+    container.replaceChildren();
+
+    const components = getArray(data.components);
+
+    if (components.length === 0) {
+
+        container.appendChild(
+            createElement(
+                "div",
+                "empty-state",
+                "No software components detected."
+            )
+        );
+
+        return;
+    }
+
+    // All components displayed one after another.
+    // No component-specific scrolling boxes.
+
+    components.forEach(component => {
+
+        const card = createElement("article", "component-card");
+
+        card.appendChild(
+            createElement(
+                "h3",
+                "",
+                component.component || "Unknown component"
+            )
+        );
+
+        const details = createElement("div", "component-details");
+
+        addDetail(details, "Version", component.version);
+        addDetail(details, "File", component.file);
+        addDetail(details, "Line", component.line);
+        addDetail(details, "Detection method", component.detection_method);
+        addDetail(details, "Confidence", component.confidence);
+
+        card.appendChild(details);
+
+        if (component.evidence) {
+
+            const evidence = createElement(
+                "div",
+                "evidence",
+                component.evidence
+            );
+
+            card.appendChild(evidence);
+        }
+
+        container.appendChild(card);
+    });
+}
+
+
+// ==================================================
+// NVD VULNERABILITY ASSESSMENT
+// ==================================================
+
+function renderNVD(data) {
+
+    const container = $("nvdResults");
+    container.replaceChildren();
+
+    const results = getArray(
+        data.component_results || data.results
+    );
+
+    if (results.length === 0) {
+
+        container.appendChild(
+            createElement(
+                "div",
+                "empty-state",
+                "No NVD component lookup results are available."
+            )
+        );
+
+        return;
+    }
+
+    // Each software receives its own independent scrolling card.
+
+    results.forEach(result => {
+
+        const card = createElement("article", "nvd-card");
+
+        const header = createElement("div", "nvd-header");
+
+        const heading = createElement("h3", "");
+
+        heading.textContent =
+            (result.component || "Unknown component")
+            + " — "
+            + (result.version || "Unknown version");
+
+        header.appendChild(heading);
+
+        const status = createElement(
+            "span",
+            "status " + getStatusClass(result.status || result.query_status),
+            result.status || result.query_status || "Unknown"
+        );
+
+        header.appendChild(status);
+        card.appendChild(header);
+
+        const metadata = createElement("div", "nvd-meta");
+
+        metadata.appendChild(
+            createElement(
+                "span",
+                "meta-pill",
+                "NVD records: " + (
+                    result.total_cves ??
+                    result.total_results ??
+                    0
+                )
+            )
+        );
+
+        metadata.appendChild(
+            createElement(
+                "span",
+                "meta-pill",
+                "Returned: " + (
+                    result.returned_cves ??
+                    result.returned_count ??
+                    getArray(result.cves).length
+                )
+            )
+        );
+
+        card.appendChild(metadata);
+
+        // The scrollbar belongs only to this software's CVE results.
+
+        const scrollBox = createElement("div", "nvd-scroll");
+
+        const cves = getArray(result.cves);
+
+        if (cves.length === 0) {
+
+            const message =
+                result.status === "Error" ||
+                result.query_status === "Error"
+                    ? (
+                        result.message ||
+                        result.error ||
+                        "NVD lookup failed. No vulnerability conclusion can be made."
+                    )
+                    : (
+                        "No CVE records were returned for this component. "
+                        + "This does not prove the component is vulnerability-free."
+                    );
+
+            scrollBox.appendChild(
+                createElement("div", "empty-state", message)
+            );
+
+        } else {
+
+            // Remove duplicate CVEs within each software panel.
+            const unique = new Map();
+
+            cves.forEach(cve => {
+                if (cve.cve_id) {
+                    unique.set(cve.cve_id, cve);
+                }
+            });
+
+            unique.forEach(cve => {
+                scrollBox.appendChild(renderCVE(cve));
+            });
+        }
+
+        card.appendChild(scrollBox);
+
+        container.appendChild(card);
+    });
+}
+
+
+// ==================================================
+// RISK CHARTS AND DATA TABLES (NO EXTERNAL LIBRARY)
+// ==================================================
+
+function renderRiskVisualizations(componentData, vulnerabilityData) {
+    const components = getArray(componentData.components);
+    const cves = getArray(vulnerabilityData.cves);
+    const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 };
+    cves.forEach(cve => {
+        const level = String(cve.severity || "UNKNOWN").toUpperCase();
+        counts[counts[level] !== undefined ? level : "UNKNOWN"]++;
+    });
+    drawBarChart("severityBarChart", Object.entries(counts).filter(([k]) => k !== "UNKNOWN"), "CVE records");
+
+    const byComponent = new Map();
+    components.forEach(item => {
+        const name = item.component || "Unknown";
+        byComponent.set(name, (byComponent.get(name) || 0) + 1);
+    });
+    fillComponentTable(components);
+    fillCveTable(cves);
+}
+
+function canvasContext(id) {
+    const canvas = $(id);
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(300, Math.floor(rect.width || 500));
+    const height = 280;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    canvas.style.height = height + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    return {ctx, width, height};
+}
+
+function drawBarChart(id, entries, label) {
+    const surface = canvasContext(id);
+    if (!surface) return;
+    const {ctx, width, height} = surface;
+    const colors = {CRITICAL:"#E45B68", HIGH:"#F08A62", MEDIUM:"#E8C878", LOW:"#6FCF97", UNKNOWN:"#8D849D"};
+    const left = 42, right = 16, top = 18, bottom = 48;
+    const max = Math.max(1, ...entries.map(x => Number(x[1]) || 0));
+    const plotW = width-left-right, plotH = height-top-bottom;
+    ctx.font = "11px Segoe UI, Arial";
+    ctx.fillStyle = "#A49BB5";
+    for (let i=0;i<=4;i++) {
+        const y=top+plotH-(plotH*i/4);
+        ctx.strokeStyle="#30283F"; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(width-right,y); ctx.stroke();
+        ctx.textAlign="right"; ctx.fillText(String(Math.round(max*i/4)),left-8,y+4);
+    }
+    if (!entries.length || entries.every(x => !Number(x[1]))) {
+        ctx.textAlign="center"; ctx.fillStyle="#A49BB5"; ctx.fillText("No findings returned",width/2,height/2); return;
+    }
+    const slot=plotW/entries.length, barW=Math.min(48,slot*.58);
+    entries.forEach(([name,value],i)=>{
+        const v=Number(value)||0, bh=plotH*v/max, x=left+i*slot+(slot-barW)/2, y=top+plotH-bh;
+        ctx.fillStyle=colors[String(name).toUpperCase()]||"#8B72D6"; ctx.fillRect(x,y,barW,Math.max(0,bh));
+        ctx.fillStyle="#E5E0EE"; ctx.textAlign="center"; ctx.fillText(String(v),x+barW/2,Math.max(12,y-7));
+        ctx.fillStyle="#A49BB5"; ctx.fillText(String(name).slice(0,12),x+barW/2,height-22);
+    });
+}
+
+function drawDoughnut(id, entries) {
+    const surface=canvasContext(id); if(!surface) return;
+    const {ctx,width,height}=surface;
+    const colors=["#E45B68","#F08A62","#E8C878","#6FCF97"];
+    const values=entries.map(x=>Number(x[1])||0), total=values.reduce((a,b)=>a+b,0);
+    const cx=width/2,cy=height/2-8,r=Math.min(92,width*.25),inner=r*.58;
+    if(!total){ctx.fillStyle="#A49BB5";ctx.font="13px Segoe UI";ctx.textAlign="center";ctx.fillText("No CVE records returned",cx,cy);return;}
+    let angle=-Math.PI/2;
+    values.forEach((v,i)=>{if(!v)return;const next=angle+(v/total)*Math.PI*2;ctx.beginPath();ctx.arc(cx,cy,r,angle,next);ctx.arc(cx,cy,inner,next,angle,true);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();angle=next;});
+    ctx.fillStyle="#E5E0EE";ctx.textAlign="center";ctx.font="bold 25px Segoe UI";ctx.fillText(String(total),cx,cy+5);
+    ctx.font="11px Segoe UI";ctx.fillStyle="#A49BB5";ctx.fillText("CVE records",cx,cy+23);
+    let lx=Math.max(12,cx-150); const ly=height-10;
+    entries.forEach(([name,value],i)=>{ctx.fillStyle=colors[i];ctx.fillRect(lx,ly-8,8,8);ctx.fillStyle="#A49BB5";ctx.textAlign="left";ctx.fillText(name+": "+value,lx+12,ly);lx+=75;});
+}
+
+function fillComponentTable(components) {
+    const body=$("componentTableBody"); body.replaceChildren();
+    if(!components.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.className="table-empty";cell.textContent="No software components detected.";return;}
+    components.forEach(item=>{const row=body.insertRow();[item.component,item.version,item.file,item.detection_method,item.confidence].forEach(value=>{const cell=row.insertCell();cell.textContent=value===undefined||value===null||value===""?"—":String(value);});});
+}
+
+function fillCveTable(cves) {
+    const body=$("cveTableBody"); body.replaceChildren();
+    if(!cves.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.className="table-empty";cell.textContent="No CVE records were returned for this scan.";return;}
+    cves.forEach(cve=>{const row=body.insertRow();const associations=getArray(cve.associated_components).map(x=>x.component+(x.version?" "+x.version:""));
+        [cve.cve_id,cve.severity,cve.cvss_score,associations.join(", ")||"Not specified",cve.applicability_status||cve.version_assessment||"Inconclusive"].forEach(value=>{const cell=row.insertCell();cell.textContent=value===undefined||value===null||value===""?"—":String(value);});
+    });
+}
+
+function getStatusClass(status) {
+
+    const value = String(status || "").toLowerCase();
+
+    if (value === "completed") return "completed";
+    if (value === "error") return "error";
+    if (value === "skipped" || value === "unsupported") return "skipped";
+
+    return "";
+}
+
+
+// ==================================================
+// INDIVIDUAL CVE CARD
+// ==================================================
+
+function renderCVE(cve) {
+
+    const card = createElement("div", "cve-card");
+
+    const top = createElement("div", "cve-top");
+
+    top.appendChild(
+        createElement(
+            "span",
+            "cve-id",
+            cve.cve_id || "Unknown CVE"
+        )
+    );
+
+    const severity = String(
+        cve.severity || "UNKNOWN"
+    ).toLowerCase();
+
+    top.appendChild(
+        createElement(
+            "span",
+            "severity " + severity,
+            String(cve.severity || "UNKNOWN").toUpperCase()
+        )
+    );
+
+    card.appendChild(top);
+
+    card.appendChild(
+        createElement(
+            "p",
+            "cve-description",
+            cve.description || "No description available."
+        )
+    );
+
+    const details = createElement("div", "cve-details");
+
+    addDetail(details, "CVSS Score", cve.cvss_score ?? "Unavailable");
+    addDetail(details, "CVSS Version", cve.cvss_version);
+    addDetail(details, "Published", cve.published);
+    addDetail(details, "Last Modified", cve.last_modified);
+    addDetail(details, "Match Type", cve.match_type);
+    addDetail(details, "Confidence", cve.confidence);
+
+    card.appendChild(details);
+
+    const assessment =
+        cve.applicability_status ||
+        cve.version_assessment ||
+        "Inconclusive";
+
+    const explanation =
+        cve.applicability_reason ||
+        cve.explanation ||
+        "Manual verification is required.";
+
+    const explanationBox = createElement("div", "cve-explanation");
+
+    explanationBox.appendChild(
+        createElement(
+            "strong",
+            "",
+            "Applicability: " + assessment
+        )
+    );
+
+    explanationBox.appendChild(
+        createElement("p", "", explanation)
+    );
+
+    card.appendChild(explanationBox);
+
+    const references = getArray(cve.references);
+
+    if (references.length > 0) {
+
+        const referenceList = createElement(
+            "div",
+            "reference-list"
+        );
+
+        referenceList.appendChild(
+            createElement("strong", "", "References")
+        );
+
+        references.forEach(reference => {
+
+            const url =
+                typeof reference === "string"
+                    ? reference
+                    : reference.url;
+
+            if (!url || !url.startsWith("https://")) {
+                return;
+            }
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = url;
+
+            referenceList.appendChild(link);
+        });
+
+        card.appendChild(referenceList);
+    }
+
+    return card;
+}
+
+</script>
+
+</body>
+</html>

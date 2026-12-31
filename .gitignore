@@ -1,0 +1,42 @@
+# Python virtual environment
+venv/
+env/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Uploaded firmware and analysis data
+uploads/
+analysis/
+
+# Test firmware and archives
+*.bin
+*.zip
+*.tar
+*.gz
+*.xz
+*.7z
+
+# Generated reports and test results
+*.pdf
+vulnerability_test_result.json
+
+# Backup files
+*_backup*.py
+*_before_*.py
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db

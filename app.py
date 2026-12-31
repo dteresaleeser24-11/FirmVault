@@ -22,9 +22,24 @@ from vulnerability_matcher import match_all_components
 
 app = Flask(__name__)
 
-# Local academic-demo session key. Change before any deployment.
-app.secret_key = os.environ.get("FIRMVAULT_SECRET_KEY", "firmvault-local-demo-change-this-key")
+# ==================================================
+# ENVIRONMENT AND SECRET KEY CONFIGURATION
+# ==================================================
 
+FIRMVAULT_ENV = os.environ.get(
+    "FIRMVAULT_ENV", "development"
+).lower()
+
+IS_PRODUCTION = FIRMVAULT_ENV == "production"
+
+SECRET_KEY = os.environ.get("FIRMVAULT_SECRET_KEY")
+
+if IS_PRODUCTION and not SECRET_KEY:
+    raise RuntimeError(
+        "FIRMVAULT_SECRET_KEY must be configured in production."
+    )
+
+app.secret_key = SECRET_KEY or "firmvault-local-demo-change-this-key"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 ANALYSIS_FOLDER = os.path.join(BASE_DIR, "analysis")
@@ -1410,6 +1425,6 @@ def file_too_large(error):
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
-        port=5000,
-        debug=True,
+        port=int(os.environ.get("PORT", 5000)),
+        debug=not IS_PRODUCTION,
     )
